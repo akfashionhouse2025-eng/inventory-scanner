@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Offline Barcode Counter</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+input { width: 350px; font-size: 18px; padding: 10px; }
+table { margin-top: 20px; border-collapse: collapse; }
+th, td { border: 1px solid #444; padding: 8px; }
+</style>
+</head>
+
+<body>
+<h2>Offline Barcode Inventory Counter</h2>
+
+<input id="barcode" placeholder="Scan barcode here" autofocus>
+
+<button onclick="exportCSV()">Export to Excel (CSV)</button>
+
+<table>
+<thead>
+<tr><th>Barcode</th><th>Scanned Qty</th></tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+
+<script>
+var data = {};
+
+document.getElementById("barcode").addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    var code = this.value.trim();
+    if (code !== "") {
+      data[code] = (data[code] || 0) + 1;
+      update();
+    }
+    this.value = "";
+  }
+});
+
+function update() {
+  var tbody = document.getElementById("rows");
+  tbody.innerHTML = "";
+  for (var code in data) {
+    tbody.innerHTML += "<tr><td>" + code + "</td><td>" + data[code] + "</td></tr>";
+  }
+}
+
+function exportCSV() {
+  var csv = "Barcode,Scanned Qty\n";
+  for (var code in data) {
+    csv += code + "," + data[code] + "\n";
+  }
+  var blob = new Blob([csv], { type: "text/csv" });
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "inventory_scan_result.csv";
+  link.click();
+}
+</script>
+</body>
+</html>
